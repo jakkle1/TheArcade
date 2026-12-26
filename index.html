@@ -338,7 +338,7 @@ h2.pick{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;colo
     <p id="instHelp">Open your browser menu and choose Install app or Add to Home screen. On iPhone and iPad, tap Share and then Add to Home Screen.</p>
     <button type="button" id="inClose">Close</button></div></div>
   <div class="upd" id="upd" role="status" hidden><span id="updT"></span><button type="button" id="updGo">Reload</button><button type="button" id="updX" aria-label="Dismiss">✕</button></div>
-  <p class="ver" id="ver">v10.69</p>
+  <p class="ver" id="ver">v10.70</p>
   <script>(function(){var n=document.getElementById('gcN');if(n)n.textContent=document.querySelectorAll('.cards .card').length;})();</script>
 </main>
 <section id="player" hidden>
@@ -1163,7 +1163,19 @@ var I18N=(function(){
   }
   Array.prototype.forEach.call(inpBtns,function(b){b.addEventListener('click',function(){setInpMode(b.getAttribute('data-inp'));b.blur();});});
   /* switch back to keyboard help when the keyboard or mouse is used (auto mode only) */
-  function kbActivity(e){if(synth||!e.isTrusted)return;if(inpMode==='auto'&&using==='pad')setUsing('kb');}
+  /* Xbox Edge (and some TV browsers) turn controller input into trusted key/mouse events of their own.
+     Ignore those for a moment after real pad input so they don't flip the arcade back to keyboard mode. */
+  var padAct=0;
+  function recentPad(){return (window.performance?performance.now():Date.now())-padAct<1500;}
+  try{navigator.gamepadInputEmulation='gamepad';}catch(e){}
+  function kbActivity(e){
+    if(synth||!e.isTrusted)return;
+    if(recentPad()){
+      if(e.type==='keydown'&&using==='pad'&&/^(Arrow|Enter$|Tab$| $|Gamepad)/.test(e.key||'')){try{e.preventDefault();}catch(x){}}
+      return;
+    }
+    if(inpMode==='auto'&&using==='pad')setUsing('kb');
+  }
   document.addEventListener('keydown',kbActivity,true);document.addEventListener('pointerdown',kbActivity,true);
   window.addEventListener('gamepadconnected',function(){padSeen=true;applyInput();});
   window.addEventListener('gamepaddisconnected',function(){releaseAll();if(inpMode==='auto')setUsing('kb');applyInput();});
@@ -1370,6 +1382,7 @@ var I18N=(function(){
     Object.keys(BTN).forEach(function(n){var v=btnV(gp,BTN[n]);bNow[n]=v;bEdge[n]=v&&!prev.b[BTN[n]];prev.b[BTN[n]]=v;if(v)any=true;});
     var s=dirState(gp);
     if(s.L||s.R||s.U||s.D)any=true;
+    if(any)padAct=window.performance?performance.now():Date.now();
     if(inpMode==='kb'){prev.d={L:s.L,R:s.R,U:s.U,D:s.D};return;}
     if(any&&using!=='pad'){setUsing('pad');prev.d={L:s.L,R:s.R,U:s.U,D:s.D};return;}
     if(bEdge.RS)toggleFS();
@@ -1394,7 +1407,7 @@ var I18N=(function(){
   var _o2=openGame;
   openGame=function(id,auto){
     _o2(id,auto);var f1=frame.onload;
-    frame.onload=function(){if(f1)f1();try{var dd=frame.contentDocument;dd.addEventListener('keydown',kbActivity,true);dd.addEventListener('pointerdown',kbActivity,true);}catch(e){}};
+    frame.onload=function(){if(f1)f1();try{try{frame.contentWindow.navigator.gamepadInputEmulation='gamepad';}catch(e){}var dd=frame.contentDocument;dd.addEventListener('keydown',kbActivity,true);dd.addEventListener('pointerdown',kbActivity,true);}catch(e){}};
   };
   setInpMode(inpMode);
   requestAnimationFrame(padTick);

@@ -1,5 +1,5 @@
 /* TheArcade service worker: caches the app so it works offline once installed. */
-const CACHE = 'thearcade-v10.69';
+const CACHE = 'thearcade-v10.70';
 const FILES = ['./', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
