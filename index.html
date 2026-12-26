@@ -69,7 +69,10 @@ h1{margin:0;font-size:clamp(2rem,6vw,3rem);letter-spacing:.01em}
 .inp button{font:inherit;font-weight:700;font-size:.9rem;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
 .inp button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
 .inp button:focus-visible{outline:3px solid var(--dino);outline-offset:2px}
-#padstat{font-size:.85rem;opacity:.75;flex-basis:100%}
+#padchip{display:inline-block;font-size:1rem;line-height:1;border:2px solid var(--line);border-radius:999px;padding:5px 10px}
+#padstat{font-size:.85rem;color:var(--muted);margin:-8px 0 4px;min-height:1.1em}
+#padstat:empty{display:none}
+.aboutbox .seg button[data-inp]{min-width:48px}
 .card{position:relative}
 .tag2{position:absolute;top:10px;left:10px;z-index:2;background:#fff;color:#1c2340;font-weight:800;font-size:.85rem;padding:3px 11px;border-radius:999px;border:2px solid #1c2340;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 .card.padfocus{outline:6px solid #facc15;outline-offset:5px;box-shadow:0 0 0 13px rgba(250,204,21,.38),0 14px 30px rgba(0,0,0,.35);transform:translateY(-6px) scale(1.05);z-index:3;animation:padpulse 1s ease-in-out infinite}
@@ -129,7 +132,7 @@ h2.pick{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;colo
 </head>
 <body>
 <main id="menu">
-  <div class="inp" role="group" aria-label="Input"><button type="button" data-inp="auto" aria-pressed="true">Auto</button><button type="button" data-inp="kb" aria-pressed="false">Keyboard</button><button type="button" data-inp="pad" aria-pressed="false">Controller</button><span id="padstat" aria-live="polite"></span></div>
+  <div class="inp"><span id="padchip" role="img" aria-label="Input" title="Input">⌨️</span></div>
   <div class="lang" role="group" aria-label="Settings and more"><button type="button" id="setBtn" aria-haspopup="dialog" aria-label="Settings" title="Settings">⚙️</button><span class="more"><button type="button" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-label="More options" title="More">&#8942;</button><div class="menu" id="moreMenu" hidden><button type="button" id="miInstall"><span aria-hidden="true">📲</span> <span>Install app</span></button><button type="button" id="miAbout"><span aria-hidden="true">ℹ️</span> <span>About</span></button></div></span></div>
   <header class="marquee">
     <span class="mq-ico mq-l" aria-hidden="true">🕹️</span>
@@ -331,6 +334,8 @@ h2.pick{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;colo
     <div class="ai" aria-hidden="true">⚙️</div><h2 id="stT">Settings</h2>
     <div class="srow"><label for="vMus">Music volume</label><input type="range" id="vMus" min="0" max="150" step="5"><output id="oMus">100%</output></div>
     <div class="srow"><label for="vSfx">Sound effects volume</label><input type="range" id="vSfx" min="0" max="150" step="5"><output id="oSfx">100%</output></div>
+    <div class="srow"><span>Input</span><span class="seg" role="group" aria-label="Input"><button type="button" data-inp="auto" aria-pressed="true">Auto</button><button type="button" data-inp="kb" aria-pressed="false" aria-label="Keyboard" title="Keyboard">⌨️</button><button type="button" data-inp="pad" aria-pressed="false" aria-label="Controller" title="Controller">🎮</button></span></div>
+    <p id="padstat" aria-live="polite"></p>
     <div class="srow"><span>Language</span><span class="seg" role="group" aria-label="Language"><button type="button" id="stEn" data-lang="en" aria-pressed="true">English</button><button type="button" id="stNo" data-lang="no" aria-pressed="false">Norsk</button></span></div>
     <button type="button" id="stClose" class="close">Close</button></div></div>
   <div class="about" id="iosBox" hidden role="dialog" aria-modal="true"><div class="aboutbox">
@@ -338,7 +343,7 @@ h2.pick{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;colo
     <p id="instHelp">Open your browser menu and choose Install app or Add to Home screen. On iPhone and iPad, tap Share and then Add to Home Screen.</p>
     <button type="button" id="inClose">Close</button></div></div>
   <div class="upd" id="upd" role="status" hidden><span id="updT"></span><button type="button" id="updGo">Reload</button><button type="button" id="updX" aria-label="Dismiss">✕</button></div>
-  <p class="ver" id="ver">v10.76</p>
+  <p class="ver" id="ver">v10.77</p>
   <script>(function(){var n=document.getElementById('gcN');if(n)n.textContent=document.querySelectorAll('.cards .card').length;})();</script>
 </main>
 <section id="player" hidden>
@@ -986,10 +991,11 @@ var I18N=(function(){
   vSfx.addEventListener('input',function(){Prefs.set('sfx',vSfx.value/100);oSfx.textContent=vSfx.value+'%';});
   vSfx.addEventListener('change',blip);
   var setIdx=0;
-  function setItems(){return [vMus,vSfx,stEn,stNo,stClose];}
+  var iAuto=setBox.querySelector('[data-inp=auto]'),iKb=setBox.querySelector('[data-inp=kb]'),iPad=setBox.querySelector('[data-inp=pad]');
+  function setItems(){return [vMus,vSfx,iAuto,iKb,iPad,stEn,stNo,stClose];}
   function markSet(){var it=setItems();it.forEach(function(e,i){e.classList.toggle('padsel',i===setIdx&&document.body.classList.contains('padnav'));});}
   document.body.appendChild(setBox);   /* the dialog lives outside the menu so it can also open on top of a paused game */
-  function openSettings(){syncSet();setIdx=0;setBox.hidden=false;try{vMus.focus();}catch(e){}markSet();}
+  function openSettings(){var sb=document.getElementById('setBtn');if(sb)sb.classList.remove('padsel');syncSet();setIdx=0;setBox.hidden=false;try{vMus.focus();}catch(e){}markSet();}
   function closeSettings(){setClosedAt=performance.now();setBox.hidden=true;setItems().forEach(function(e){e.classList.remove('padsel');});try{if(menu.hidden){frame.contentWindow.focus();var ab=frame.contentDocument.querySelector('#__ap button.on');if(ab)ab.focus();}else document.getElementById('setBtn').focus();}catch(e){}}
   function setOpen(){return !setBox.hidden;}
   window.__arcadeSettings=function(){if(setBox.hidden)openSettings();};
@@ -1005,9 +1011,10 @@ var I18N=(function(){
     var el=it[setIdx];
     if(ed.L||ed.R){
       if(el.type==='range'){el.value=Math.max(0,Math.min(150,+el.value+(ed.R?5:-5)));el.dispatchEvent(new Event('input'));}
-      else if(el===stEn||el===stNo){setIdx=ed.R?3:2;el=it[setIdx];}
+      else if(el===stEn||el===stNo){setIdx=ed.R?6:5;el=it[setIdx];}
+      else if(el===iAuto||el===iKb||el===iPad){setIdx=Math.max(2,Math.min(4,setIdx+(ed.R?1:-1)));el=it[setIdx];}
     }
-    if(bEdge.A&&el.tagName==='BUTTON')el.click();
+    if(bEdge.A&&el.tagName==='BUTTON'&&el!==iKb)el.click();   /* the controller cannot switch itself off */
     markSet();
   }
   document.getElementById('setBtn').addEventListener('click',openSettings);
@@ -1131,7 +1138,7 @@ var I18N=(function(){
   }
   var inpMode='auto',using='kb',curGame=null,lastGame=null,padSeen=false,synth=false;
   try{var im=localStorage.getItem('arcade-input');if(im==='kb'||im==='pad'||im==='auto')inpMode=im;}catch(e){}
-  var inpBtns=document.querySelectorAll('.inp button'),padStat=document.getElementById('padstat'),menuPadHint=document.getElementById('padhint');
+  var inpBtns=document.querySelectorAll('[data-inp]'),padStat=document.getElementById('padstat'),menuPadHint=document.getElementById('padhint');
   function gdoc(){try{var d=frame.contentDocument;return d&&d.body&&d.getElementById('ov')?d:null;}catch(e){return null;}}
   function gwin(){try{return frame.contentWindow;}catch(e){return null;}}
   function applyInput(){
@@ -1162,6 +1169,7 @@ var I18N=(function(){
     var st='';
     if(inpMode==='kb')st='';else if(padSeen)st='🎮 '+(I18N.lang==='no'?'Spillkontroll funnet':'Controller found');else st=I18N.lang==='no'?'Trykk en knapp på spillkontrollern':'Press a button on your controller';
     padStat.textContent=st;
+    var chip=document.getElementById('padchip');if(chip){chip.textContent=using==='pad'?'🎮':'⌨️';var ct=using==='pad'?(I18N.lang==='no'?'Spillkontroll':'Controller'):(I18N.lang==='no'?'Tastatur':'Keyboard');chip.title=ct;chip.setAttribute('aria-label',ct);}
   }
   function setUsing(u){if(using===u)return;using=u;if(u==='kb')releaseAll();applyInput();}
   function setInpMode(m){
