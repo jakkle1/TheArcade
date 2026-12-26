@@ -82,7 +82,7 @@ body.padnav .card:not(.padfocus){opacity:.55;filter:saturate(.65)}
 .padbadge i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#16a34a;font-style:normal;font-weight:900}
 @media (prefers-reduced-motion:reduce){.card.padfocus{animation:none}}
 .usepad .card .key{display:none}
-@media(max-width:820px){.inp{position:static;justify-content:center;max-width:none;margin:0 0 8px}.lang{position:static;justify-content:center;margin-bottom:6px}}
+@media(max-width:820px){.inp{top:10px;left:12px;max-width:none}.lang{top:10px;right:12px}#menu{padding-top:max(54px,calc(env(safe-area-inset-top,0px) + 50px))}}
 .lang{position:absolute;top:14px;right:16px;display:flex;gap:6px}
 .lang button{font:inherit;font-weight:700;font-size:.9rem;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
@@ -344,7 +344,7 @@ h2.pick{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;colo
     <p id="instHelp">Open your browser menu and choose Install app or Add to Home screen. On iPhone and iPad, tap Share and then Add to Home Screen.</p>
     <button type="button" id="inClose">Close</button></div></div>
   <div class="upd" id="upd" role="status" hidden><span id="updT"></span><button type="button" id="updGo">Reload</button><button type="button" id="updX" aria-label="Dismiss">✕</button></div>
-  <p class="ver" id="ver">v10.78</p>
+  <p class="ver" id="ver">v10.79</p>
   <script>(function(){var n=document.getElementById('gcN');if(n)n.textContent=document.querySelectorAll('.cards .card').length;})();</script>
 </main>
 <section id="player" hidden>
